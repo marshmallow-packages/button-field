@@ -2,6 +2,7 @@
 
 namespace Marshmallow\ButtonField;
 
+use Illuminate\Support\Facades\Crypt;
 use Exception;
 use Laravel\Nova\Fields\Field;
 use Laravel\Nova\Actions\Action;
@@ -131,8 +132,10 @@ class ButtonField extends Field
             throw new Exception("{$action_class_name} should implement the OnClickInterface interface", 1);
         }
 
+        // The browser sends this value back when the button is clicked. It is
+        // encrypted, so a request can only run the action of this field.
         $this->withMeta([
-            'action_class_name' => $action_class_name,
+            'action_class_name' => Crypt::encryptString($action_class_name),
         ]);
 
         return $this;
